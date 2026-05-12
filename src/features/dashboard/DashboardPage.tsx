@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DollarSign, ShieldCheck, ShoppingBasket, AlertTriangle } from "lucide-react";
+import { Activity, ChefHat, DollarSign, ShieldCheck, ShoppingBasket, AlertTriangle } from "lucide-react";
 import { getDashboardData } from "@/lib/api/dashboard-api";
 import { runForecast } from "@/lib/api/forecast-api";
 import { useBusinessStore } from "@/stores/business-store";
@@ -55,38 +55,38 @@ export function DashboardPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard title="Today forecasted revenue" value={formatCurrency(data?.metrics.forecastRevenue ?? 0, "EUR")} icon={DollarSign} description="vs previous period" change="+8.2%" status="success" loading={query.isLoading} />
-        <MetricCard title="Forecast confidence" value={data?.metrics.confidence ?? 0} unit="%" icon={ShieldCheck} description="last run" change="High" status="info" loading={query.isLoading} />
+        <MetricCard title="Live revenue pace" value={formatCurrency(data?.metrics.todayRevenue ?? 0, "EUR")} icon={DollarSign} description="latest operating day" change={`${data?.intelligence.liveOps.revenuePace ?? 0}%`} status="success" loading={query.isLoading} />
+        <MetricCard title="Active orders" value={data?.metrics.activeOrders ?? 0} icon={Activity} description={data?.intelligence.liveOps.currentServiceState ?? "Service"} change={`${data?.intelligence.liveOps.occupiedTables ?? 0}/${data?.intelligence.liveOps.totalTables ?? 0} tables`} status="info" loading={query.isLoading} />
+        <MetricCard title="Kitchen load" value={data?.metrics.kitchenLoad ?? 0} unit="%" icon={ChefHat} description={`${data?.metrics.avgPrepMinutes ?? 0} min avg prep`} change="live kitchen" status="warning" loading={query.isLoading} />
+        <MetricCard title="Operating margin" value={data?.metrics.operatingMargin ?? 0} unit="%" icon={ShieldCheck} description="after food/labor/opex" change="P&L" status="success" loading={query.isLoading} />
         <MetricCard title="Items at stock risk" value={data?.metrics.stockRisk ?? 0} icon={AlertTriangle} description="need action" change="Critical" status="critical" loading={query.isLoading} />
         <MetricCard title="Open purchase orders" value={data?.metrics.openPO ?? 0} icon={ShoppingBasket} description="awaiting delivery" change="On track" status="default" loading={query.isLoading} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Sales Forecast vs Actual">
+        <ChartCard title="Revenue, orders and kitchen load">
           <div className="h-72">
             <ResponsiveContainer>
-              <LineChart data={(data?.forecastItems ?? []).map((f) => ({ date: f.date.slice(5), forecast: f.forecastQuantity, lower: f.lowerBound, upper: f.upperBound }))}>
+              <LineChart data={data?.intelligence.daily ?? []}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="date" />
                 <Tooltip />
-                <Line type="monotone" dataKey="forecast" stroke="#1F006C" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="lower" stroke="#53B3CB" strokeDasharray="4 4" dot={false} />
-                <Line type="monotone" dataKey="upper" stroke="#F15946" strokeDasharray="4 4" dot={false} />
+                <Line type="monotone" dataKey="revenue" stroke="#1F006C" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="orders" stroke="#53B3CB" dot={false} />
+                <Line type="monotone" dataKey="kitchenLoad" stroke="#F15946" dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
-        <ChartCard title="Today’s Action Plan">
+        <ChartCard title="AI operations command feed">
           <div className="space-y-2 text-sm">
-            {[
-              "Order 12 kg chicken breast from FreshMeat before 14:00",
-              "Reduce lettuce order by 30% due overstock risk",
-              "Approve purchase order PO-1042",
-              "Review Saturday forecast confidence",
-            ].map((task) => (
-              <div key={task} className="flex items-center justify-between rounded-lg border p-3">
-                <p>{task}</p>
-                <Button size="sm" variant="outline" onClick={() => navigate(task.includes("purchase") ? "/app/orders" : task.includes("forecast") ? "/app/forecasting" : "/app/inventory")}>Open</Button>
+            {(data?.intelligence.insights ?? []).slice(0, 4).map((insight) => (
+              <div key={insight.title} className="rounded-lg border p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-medium">{insight.title}</p>
+                  <Button size="sm" variant="outline" onClick={() => navigate(insight.title.includes("stock") || insight.title.includes("Inventory") ? "/app/inventory" : insight.title.includes("Food cost") ? "/app/finance" : "/app/analytics")}>Open</Button>
+                </div>
+                <p className="mt-1 text-muted-foreground">{insight.explanation}</p>
               </div>
             ))}
           </div>

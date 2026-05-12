@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 257 100% 21%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 257 100% 21%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 257 100% 21%;
+
+  --primary: 257 100% 21%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 191 54% 56%;
+  --secondary-foreground: 0 0% 100%;
+
+  --accent: 7 86% 61%;
+  --accent-foreground: 0 0% 100%;
+
+  --warning: 45 94% 58%;
+  --warning-foreground: 257 100% 21%;
+
+  --success: 191 54% 56%;
+  --success-foreground: 0 0% 100%;
+
+  --destructive: 7 86% 61%;
+  --destructive-foreground: 0 0% 100%;
+
+  --muted: 240 20% 96%;
+  --muted-foreground: 247 12% 45%;
+
+  --border: 240 18% 88%;
+  --input: 240 18% 88%;
+  --ring: 257 100% 21%;
+
+  --radius: 1rem;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  font-feature-settings: "tnum";
+}
+
+.brand-gradient {
+  background-image: linear-gradient(135deg, #1F006C 0%, #53B3CB 100%);
+}
+
+.urgency-gradient {
+  background-image: linear-gradient(135deg, #F15946 0%, #F9C22E 100%);
+}
